@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Abenteuer der Antike – Sprachen lernen</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#faf6ee;--card:#fff;--ink:#2a2118;--mut:#7a6a58;--acc:#9c6b1e;--line:#e4d8c3}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17130e;--card:#221c14;--ink:#f0e6d4;--mut:#b3a28b;--acc:#e0aa4f;--line:#3a3022}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#17130e;--card:#221c14;--ink:#f0e6d4;--mut:#b3a28b;--acc:#e0aa4f;--line:#3a3022}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 Georgia,"Times New Roman","Malgun Gothic",serif}
+header{text-align:center;padding:30px 16px 6px}
+h1{font-size:clamp(26px,6vw,40px);margin:0;line-height:1.2}
+header p{margin:4px 0 0;color:var(--mut)}
+main{max-width:700px;margin:0 auto;padding:12px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:15px;margin-bottom:10px}
+.yr{color:var(--acc);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.big{font-size:21px;margin:.4em 0 1em}
+button{font:inherit;cursor:pointer;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 14px;text-align:left}
+button:disabled{opacity:.5;cursor:not-allowed}
+.col{display:flex;flex-direction:column;gap:9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.on,.go{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.ok{background:#2e7d32!important;color:#fff!important;border-color:#2e7d32!important}
+.no{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}
+.ex{border-left:3px solid var(--acc);padding:6px 12px;margin-top:14px;background:var(--bg);border-radius:0 8px 8px 0}
+details{color:var(--mut);font-size:15px;margin-bottom:10px}
+details p{margin:6px 0}
+input,select{display:block;width:100%;font:inherit;font-size:16px;padding:8px 10px;margin:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<header><h1>🏛️ Abenteuer der Antike</h1><p>Sprachen lernen in drei Geschichten</p></header>
+<main id="app"></main>
+<script>
+var LN={en:"Englisch 🇬🇧",la:"Latein 🏛️",ko:"Koreanisch 🇰🇷",fr:"Französisch 🇫🇷",es:"Spanisch 🇪🇸"},LI={en:1,la:2,ko:3,fr:4,es:5};
+/* [de,en,la,ko,fr,es,Worterklärung] */
+var V=[
+["König","king","rex","왕","roi","rey","lat. rex (regis) → Regent, regieren, regal; auch engl. royal"],
+["Heer","army","exercitus","군대","armée","ejército","lat. exercitus von exercere = üben → Exerzieren; arma = Waffen"],
+["Schlacht","battle","proelium","전투","bataille","batalla","engl. battle, frz. bataille und span. batalla stammen von spätlat. battuere = schlagen"],
+["Sieg","victory","victoria","승리","victoire","victoria","lat. vincere = siegen → Viktoria, Victory; die Römer hatten eine Siegesgöttin Victoria"],
+["Reich","empire","imperium","제국","empire","imperio","lat. imperare = befehlen → Imperium, Imperator, Emperor, Empire"],
+["Pferd","horse","equus","말","cheval","caballo","lat. equus → Equitation, equestrian; cheval/caballo kommen von lat. caballus = Gaul"],
+["Schiff","ship","navis","배","navire","barco","lat. navis → Navigation, Marine; frz. navire"],
+["Stadt","city","urbs","도시","ville","ciudad","lat. urbs → urban; ville von lat. villa (Landgut), ciudad und city von lat. civitas"],
+["Gott","god","deus","신","dieu","dios","lat. deus → divin, Deus, Dio (Ital.); frz. dieu, span. dios"],
+["Held","hero","heros","영웅","héros","héroe","gr. hḗrōs = Held, Halbgott → Heros, heroisch"],
+["Krieg","war","bellum","전쟁","guerre","guerra","lat. bellum → Rebell, bellizistisch; war/guerre/guerra von german. werra"],
+["Frieden","peace","pax","평화","paix","paz","lat. pax → Pazifist, pazifisch; Pax Romana = Römischer Friede"],
+["Schwert","sword","gladius","검","épée","espada","lat. gladius → Gladiator; épée/espada von gr. spáthē = flaches Blatt"],
+["Fluss","river","flumen","강","fleuve","río","lat. flumen von fluere = fließen → Fluktuation; río von lat. rivus"],
+["Meer","sea","mare","바다","mer","mar","lat. mare → Marine, maritim; Mittelmeer = Mare Mediterraneum"],
+["Freund","friend","amicus","친구","ami","amigo","lat. amicus von amare = lieben → Amigo, amikal"],
+["Feind","enemy","hostis","적","ennemi","enemigo","lat. hostis → hostil, feindlich; inimicus = Nicht-Freund → enemy"],
+["Tod","death","mors","죽음","mort","muerte","lat. mors (mortis) → mortal, Mortalität"],
+["Vater","father","pater","아버지","père","padre","lat. pater → Patriarch, Paternoster, Patron"],
+["Lehrer","teacher","magister","스승","maître","maestro","lat. magister → Master, Meister, maître, Magister"],
+["Sklave","slave","servus","노예","esclave","esclavo","lat. servus → servieren, Servus (ursprünglich „dein Diener“)"],
+["Gold","gold","aurum","금","or","oro","lat. aurum (chem. Au) → Aureole; frz. or und span. oro stammen von aurum"],
+["Berg","mountain","mons","산","montagne","montaña","lat. mons (montis) → Mount, Montenegro (= Schwarzer Berg)"],
+["Tempel","temple","templum","신전","temple","templo","lat. templum = abgegrenzter heiliger Bezirk → Tempel"],
+["Priester","priest","sacerdos","사제","prêtre","sacerdote","gr. presbýteros = Ältester → priest, prêtre; lat. sacerdos von sacer = heilig"],
+["Brot","bread","panis","빵","pain","pan","lat. panis → Panade; Companion = „wer Brot teilt“"],
+["Wein","wine","vinum","포도주","vin","vino","lat. vinum → Vino, Vin; auch „Wein“ ist ein Lehnwort aus dem Lateinischen"],
+["Wasser","water","aqua","물","eau","agua","lat. aqua → Aquarium, Aquädukt; frz. eau"],
+["Feuer","fire","ignis","불","feu","fuego","lat. ignis → Ignition (Zündung); frz. feu und span. fuego von lat. focus = Herd"],
+["Gesetz","law","lex","법","loi","ley","lat. lex (legis) → legal, Legislative; frz. loi, span. ley"],
+["Bürger","citizen","civis","시민","citoyen","ciudadano","lat. civis → zivil, Zivilisation, citizen"],
+["Insel","island","insula","섬","île","isla","lat. insula → Insulin, isolieren; frz. île, span. isla"],
+["Weg","road","via","길","route","camino","lat. via → Viadukt, Via Appia; route von lat. via rupta = gebahnter Weg"],
+["Brücke","bridge","pons","다리","pont","puente","lat. pons (pontis) → Ponton, Pontifex = „Brückenbauer“"],
+["Mauer","wall","murus","성벽","mur","muro","lat. murus → Mauer (Lehnwort), Mural; frz. mur"],
+["Hafen","harbor","portus","항구","port","puerto","lat. portus → Port, Portal, Porto"],
+["Kaufmann","merchant","mercator","상인","marchand","mercader","lat. mercator → Merkur (Gott des Handels), Markt, merkantil"],
+["Königin","queen","regina","여왕","reine","reina","lat. regina gehört zu rex → Regina; frz. reine, span. reina"],
+["Sohn","son","filius","아들","fils","hijo","lat. filius → Filiale, filial; frz. fils, span. hijo"],
+["Tochter","daughter","filia","딸","fille","hija","lat. filia → Filiale; frz. fille, span. hija"],
+["Mutter","mother","mater","어머니","mère","madre","lat. mater → maternal, Matrone, Matrix"],
+["Bruder","brother","frater","형제","frère","hermano","lat. frater → Fraternität; span. hermano von lat. germanus"],
+["Bogen","bow","arcus","활","arc","arco","lat. arcus → Arkade; engl. archer = Bogenschütze"],
+["Stern","star","stella","별","étoile","estrella","lat. stella → Konstellation, stellar"],
+["Sonne","sun","sol","태양","soleil","sol","lat. sol → solar, Solarium; Sol war auch ein römischer Sonnengott"],
+["Mond","moon","luna","달","lune","luna","lat. luna → lunar, Lunatic = „mondsüchtig“"],
+["Buch","book","liber","책","livre","libro","lat. liber → Library, Libretto; frz. livre, span. libro"],
+["Liebe","love","amor","사랑","amour","amor","lat. amor → Amor, Amateur = „Liebhaber“"],
+["Löwe","lion","leo","사자","lion","león","lat. leo → Leo, Leopard = „Löwen-Panther“"],
+["Schlange","snake","serpens","뱀","serpent","serpiente","lat. serpens → Serpentine; engl. serpent"]];
+/* Grammatik: [Frage,Optionen,richtig,Erklärung] */
+var GR={
+en:[["Alexander ___ the river yesterday. (überqueren)",["crossed","crosses","crossing","cross"],0,"„Yesterday“ verlangt die Vergangenheit (Simple Past). Regelmäßige Verben hängen -ed an: cross → crossed."],
+["The soldiers ___ brave.",["is","are","am","be"],1,"„soldiers“ ist Plural, also are. Merke: I am, he/she/it is, we/you/they are."],
+["Alexander ___ a great king.",["was","were","be","been"],0,"Alexander ist Singular (he), die Vergangenheit von to be heißt dann was. Plural: they were."]],
+la:[["Milites urbem ___. (Die Soldaten nehmen die Stadt ein.)",["capiunt","capit","capimus","capitis"],0,"Subjekt milites = 3. Person Plural → Endung -unt: capiunt. Bei capit stünde ein Singular-Subjekt."],
+["Welcher Kasus ist urbem in „Alexander urbem condit“?",["Akkusativ","Nominativ","Genitiv","Dativ"],0,"-em ist hier Akkusativ Singular (Wen/Was gründet er? – die Stadt). Alexander ist Nominativ (Wer?)."],
+["„Veni, vidi, vici“ steht in welcher Zeit?",["Perfekt","Präsens","Futur","Imperfekt"],0,"Alle drei Formen sind Perfekt: ich kam, ich sah, ich siegte. Das Perfekt beschreibt Abgeschlossenes."],
+["„Alexander equum amat“: Was ist equum?",["Objekt (Akkusativ)","Subjekt","Genitiv","Verb"],0,"equum endet auf -um (Akkusativ Singular von equus) und ist das Objekt: Alexander liebt das Pferd."]],
+ko:[["Subjekt-Partikel: 왕___ 왔다 (Der König kam.)",["이","가","를","에"],0,"Nach Konsonant steht 이, nach Vokal 가. 왕 endet auf ㅇ (Konsonant) → 왕이; 도시 endet auf Vokal → 도시가."],
+["Wie lautet „Alexander gewinnt die Schlacht“?",["알렉산드로스가 이긴다 전투를","알렉산드로스가 전투를 이긴다","이긴다 전투를 알렉산드로스가","전투를 이긴다 알렉산드로스가"],1,"Koreanisch: Subjekt – Objekt – Verb. Das Verb steht immer am Satzende; 가 markiert das Subjekt, 를 das Objekt."],
+["Objekt-Partikel: 도시___ 건설했다 (Er gründete die Stadt.)",["를","을","가","이"],0,"Objekt-Partikel: nach Vokal 를, nach Konsonant 을. 도시 endet auf einem Vokal → 도시를."]],
+fr:[["Alexandre ___ la bataille. (gagner, passé composé)",["a gagné","est gagné","a gagner","gagné a"],0,"Passé composé = Hilfsverb (avoir/être) + Partizip. gagner bildet es mit avoir: il a gagné."],
+["___ ville est grande.",["La","Le","Les","Un"],0,"ville ist feminin → la. Jedes französische Nomen hat ein Geschlecht: lerne es mit Artikel (la ville, le roi)."],
+["Le roi et la reine ___ courageux.",["sont","est","êtes","sommes"],0,"Zwei Subjekte ergeben den Plural: 3. Person Plural von être → ils sont."]],
+es:[["Los soldados ___ valientes.",["son","es","está","somos"],0,"ser = sein (dauerhafte Eigenschaft). 3. Person Plural: ellos son. estar wäre für vorübergehende Zustände."],
+["Alejandro ___ a Asia en 334 a. C. (llegar)",["llegó","llega","llegaba","llegará"],0,"Einmaliges, abgeschlossenes Ereignis → Pretérito indefinido: él llegó. Gewohnheiten und Beschreibungen → Imperfecto (llegaba)."],
+["___ ciudad es grande.",["La","El","Los","Un"],0,"ciudad ist feminin → la ciudad. Merkhilfe: Wörter auf -dad und -ción sind fast immer feminin; el rey und el río sind maskulin."]]
+};
+/* Szene: y=Titel, p=Text, w=Wörter, c=Wahlmöglichkeiten [Text,nächste,Sprachprobe(1/0),Gegenstand,benötigt,Bonus] */
+var ST={
+alex:{n:"Alexander der Große",d:"336–323 v. Chr. · Geschichte",s:"pella",m:16,S:{
+pella:{y:"336 v. Chr. · Pella",w:[0,18,19],p:"Auf der Hochzeit seiner Tochter wurde König Philipp II. ermordet. Sein zwanzigjähriger Sohn Alexander, einst Schüler des Aristoteles, übernimmt die Macht. Du bist Schreiber im Palast. Ein Händler schiebt dir heimlich eine Küstenkarte zu – beschriftet in einer fremden Sprache.",c:[["📜 Die Karte entziffern","hell",1,"Küstenkarte"],["⚔️ Dich einfach dem Heer anschließen","hell"]]},
+hell:{y:"334 v. Chr. · Hellespont",w:[6,14,1],p:"Mit etwa 40.000 Mann setzt Alexander nach Asien über und wirft als Erster seinen Speer ans Ufer: Das Land soll „speererworben“ sein. Am Strand feilschen Händler in vielen Sprachen um Schiffsladungen – wer sie versteht, kommt an Vorräte.",c:[["🗣️ Mit den Händlern verhandeln","gran",1,"Proviant"],["🚶 Mit leeren Händen weitermarschieren","gran"]]},
+gran:{y:"334 v. Chr. · Granikos",w:[13,2,16],p:"Am Fluss Granikos kommt es zur ersten großen Schlacht gegen die Perser. Alexander stürmt selbst durch das Wasser und siegt. Zwischen den Verwundeten ruft ein Offizier in einer fremden Sprache verzweifelt um Hilfe.",c:[["🩹 Dem Offizier zuhören und helfen","gord",1,"Dank des Offiziers"],["🛡️ Dich abseits halten","gord"]]},
+gord:{y:"333 v. Chr. · Gordion",w:[7,8,4],p:"Auf dem Marktplatz zeigt man dir den berühmten Knoten am Streitwagen des Königs Gordios: Wer ihn löst, soll über Asien herrschen. Alexander durchschlägt ihn mit dem Schwert. Ein alter Priester raunt dir in seiner Sprache ein Orakel zu.",c:[["🔮 Das Orakel verstehen","issos",1,"Orakelspruch"],["🚶 Weitergehen","issos"]]},
+issos:{y:"333 v. Chr. · Issos",w:[1,3,16],p:"Dareios III., der Großkönig der Perser, wartet mit einem riesigen Heer. Zuvor muss Alexanders Armee durch das Gebirge. Wer den richtigen Pass kennt, spart Tage – und Männer.",c:[["🗺️ Mit der Küstenkarte einen Pass finden (+1)","alex",0,"","Küstenkarte",1],["🥾 Den langen Umweg nehmen","alex"]]},
+alex:{y:"331 v. Chr. · Alexandria",w:[7,14,19],p:"In Ägypten feiert man Alexander als Befreier. An der Mittelmeerküste gründet er die Stadt Alexandria. Architekten messen Straßen aus, Gelehrte planen eine große Sammlung von Schriften – und du darfst mithelfen.",c:[["📚 Schriftrollen abschreiben","gauga",1,"Abschrift"],["🍞 Proviant an die Arbeiter verteilen (+1)","gauga",0,"","Proviant",1],["🚶 Weiterziehen","gauga"]]},
+gauga:{y:"331 v. Chr. · Gaugamela",w:[2,3,0],p:"In der Ebene von Gaugamela besiegt Alexander das gewaltige Perserheer durch Geschick und einen kühnen Reiterangriff. Dareios flieht. Am Abend will der König wissen, wer den Verlauf der Schlacht berichten kann.",c:[["🎖️ Dem König Bericht erstatten (+2)","indus",0,"","Dank des Offiziers",2],["🏕️ Im Tross bleiben","indus"]]},
+indus:{y:"326 v. Chr. · Indien",w:[5,1,13],p:"Am Fluss Hydaspes besiegt Alexander König Poros; dabei stirbt sein Pferd Bukephalos. Dann weigert sich das erschöpfte Heer, nach Jahren voller Märsche noch weiter nach Osten zu ziehen. Im Lager herrscht Aufruhr.",c:[["📖 Mit Wissen aus der Abschrift eine Rede vorbereiten (+2)","bab",0,"","Abschrift",2],["🔮 Das Orakel deuten (+2)","bab",0,"","Orakelspruch",2],["🤐 Schweigen","bab"]]},
+bab:{y:"323 v. Chr. · Babylon",w:[17,4,15],end:1,p:"Alexander kehrt um. In Babylon erkrankt er nach einem Gelage und stirbt im Juni 323 mit 32 Jahren. Der Überlieferung nach soll er sein Reich dem „Stärksten“ vermacht haben. Die Diadochen teilen es unter sich auf – doch Sprache und Kultur der Griechen prägen den Orient für Jahrhunderte."}}},
+troja:{n:"Troja und Odysseus",d:"ca. 1200 v. Chr. · Mythos",s:"t1",m:10,S:{
+t1:{y:"Vor Troja",w:[10,1,15],p:"Seit zehn Jahren belagern die Griechen die Stadt des Königs Priamos, weil Paris die schöne Helena entführt hat. Als Bote des klugen Odysseus sollst du einem Verbündeten, der eine fremde Sprache spricht, eine geheime Nachricht überbringen.",c:[["📨 Die Botschaft überbringen","t2",1,"Siegel"],["⛺ Im Lager bleiben","t2"]]},
+t2:{y:"Das Hölzerne Pferd",w:[5,7,8],p:"Odysseus’ List: Die Griechen bauen ein riesiges Holzpferd und segeln scheinbar ab. Ein trojanischer Wächter fragt dich in fremder Sprache, was dieses „Geschenk für Athene“ bedeute. Deine Antwort entscheidet, ob man es in die Stadt zieht.",c:[["🗣️ Überzeugend antworten","t3",1,"Vertrauen"],["🤐 Schweigen","t3"]]},
+t3:{y:"Die Höhle des Kyklopen",w:[9,16,17],p:"Auf der Heimfahrt landen die Griechen bei den Kyklopen. Der Riese Polyphem sperrt die Männer in seine Höhle und frisst jeden Abend einige. Du sollst mit ihm sprechen und ihn mit Wein betrunken machen.",c:[["🍷 Mit Polyphem reden","t4",1,"Wein"],["🧎 Dich verstecken","t4"]]},
+t4:{y:"Die Insel der Kirke",w:[14,6,8],p:"Die Zauberin Kirke verwandelt Männer in Schweine. Der Gott Hermes hat Odysseus ein Kraut gegeben. Kirke spricht zu dir in einer fremden Sprache und bietet dir einen Becher an – du musst genau verstehen, was sie sagt.",c:[["🌿 Kirkes Worte verstehen","t5",1,"Wachs"],["🚪 Das Angebot ablehnen","t5"]]},
+t5:{y:"Die Sirenen",w:[14,6,17],p:"Die Sirenen locken Seeleute mit süßem Gesang in den Tod. Odysseus will ihn hören und lässt sich am Mast festbinden. Die Ruderer verschließen ihre Ohren.",c:[["🕯️ Ohren mit Wachs verschließen (+2)","t6",0,"","Wachs",2],["⚓ Dich am Mast festbinden lassen","t6"]]},
+t6:{y:"Ithaka",w:[11,18,15],end:1,p:"Nach zwanzig Jahren erreicht Odysseus als Bettler verkleidet seine Heimat Ithaka. Nur Penelope, sein Hund und die alte Amme erkennen ihn. Er spannt den Bogen, den kein Freier spannen konnte, und gewinnt Frieden und Familie zurück. Homers „Odyssee“ erzählt seine Irrfahrt bis heute."}}},
+caesar:{n:"Caesar und Rom",d:"58–44 v. Chr. · Geschichte",s:"c1",m:9,S:{
+c1:{y:"52 v. Chr. · Alesia",w:[1,16,7],p:"Caesar belagert den gallischen Anführer Vercingetorix und umgibt die Stadt mit Wällen und Gräben. Als Schreiber des Feldherrn sollst du einen Gefangenen verhören, der nur seine eigene Sprache spricht.",c:[["🗣️ Den Gefangenen befragen","c2",1,"Spähbericht"],["📜 Nur die Akten führen","c2"]]},
+c2:{y:"49 v. Chr. · Rubikon",w:[13,10,11],p:"Der Senat verlangt, dass Caesar sein Heer entlässt. Überschreitet er mit Legionen den Grenzfluss Rubikon, bedeutet das Bürgerkrieg. „Alea iacta est“ – der Würfel ist gefallen. Du musst den Marschbefehl auf Latein oder in einer anderen Sprache korrekt abfassen.",c:[["✍️ Den Marschbefehl abfassen","c3",1,"Marschbefehl"],["🌊 Mit dem Spähbericht die Furt finden (+1)","c3",0,"","Spähbericht",1],["🕊️ Zurückbleiben","c3"]]},
+c3:{y:"48 v. Chr. · Alexandria",w:[7,0,15],p:"Caesar verfolgt Pompeius bis nach Ägypten und gerät in den Thronstreit zwischen Kleopatra und ihrem Bruder. Die junge Königin lässt sich, so die Überlieferung, in einem Teppich zu ihm tragen. Du übersetzt bei ihrem ersten Gespräch.",c:[["👑 Kleopatras Worte übersetzen","c4",1,"Bündnis"],["🚶 Nur zuhören","c4"]]},
+c4:{y:"47 v. Chr. · Zela",w:[3,10,2],p:"Nach nur wenigen Tagen besiegt Caesar König Pharnakes von Pontos. Nach Rom meldet er den vielleicht kürzesten Siegesbericht der Geschichte: drei Wörter. Du sollst ihn aufsetzen.",c:[["✍️ „Veni, vidi, vici“ schreiben (+2)","c5",0,"","Marschbefehl",2],["📜 Einen langen Bericht schreiben","c5"]]},
+c5:{y:"44 v. Chr. · Rom",w:[17,0,4],end:1,p:"An den Iden des März wird Caesar im Senat von Verschwörern erstochen, unter ihnen Brutus. Der Bürgerkrieg beginnt von Neuem; am Ende steht sein Großneffe Octavian als Augustus – Roms erster Kaiser. Die Wörter „Kaiser“ und „Zar“ erinnern bis heute an den Namen Caesar."}}},
+pyth:{n:"Pytheas, Entdecker des Nordens",d:"ca. 325 v. Chr. · Geschichte",s:"y1",m:9,S:{
+y1:{y:"Massalia (Marseille)",w:[6,14,36],p:"Der Astronom Pytheas aus der Griechenstadt Massalia will herausfinden, woher das kostbare Zinn und der Bernstein stammen, die Händler anbieten. Als sein Schreiber bereitest du die Reise vor; ein Händler gibt dir in fremder Sprache einen wichtigen Hinweis.",c:[["🗣️ Den Hinweis verstehen","y2",1,"Seekarte"],["⚓ Ohne Hinweis ablegen","y2"]]},
+y2:{y:"Küste Britanniens",w:[31,36,21],p:"Du segelst durch die Straße von Gibraltar und an der Küste Britanniens entlang. Auf einer Insel handeln Einheimische mit Zinn. Sie sprechen eine Sprache, die du nur teilweise kennst.",c:[["💬 Mit den Zinnhändlern verhandeln","y3",1,"Zinn"],["🗺️ Die Seekarte nutzen (+1)","y3",0,"","Seekarte",1],["🚶 Weitersegeln","y3"]]},
+y3:{y:"Thule",w:[44,45,14],p:"Weit im Norden erzählen dir Einheimische von einem Land, in dem die Sonne im Sommer kaum untergeht und das Meer wie geronnen wirkt. Du notierst ihre Worte. Zu Hause wird man Pytheas später einen Lügner nennen.",c:[["✍️ Die Berichte aufschreiben","y4",1,"Logbuch"],["📦 Mit dem Zinn handeln (+2)","y4",0,"","Zinn",2],["🛶 Heimkehren","y4"]]},
+y4:{y:"Heimkehr",w:[46,45,14],end:1,p:"Pytheas beschreibt als Erster, dass der Mond die Gezeiten beeinflusst, und berichtet von der Mitternachtssonne. Sein Buch ist verloren; wir kennen es nur aus Zitaten spöttischer Autoren – dabei haben moderne Forscher vieles bestätigt."}}},
+xeno:{n:"Der Zug der Zehntausend",d:"401 v. Chr. · Geschichte",s:"x1",m:9,S:{
+x1:{y:"Kunaxa",w:[1,16,41],p:"Der persische Prinz Cyrus hat griechische Söldner angeworben, um seinen Bruder, den Großkönig, zu stürzen. Bei Kunaxa fällt Cyrus. Die Griechen stehen führerlos mitten in Persien. Als Schreiber des Xenophon sollst du die Botschaft eines persischen Boten verstehen.",c:[["📜 Die Botschaft übersetzen","x2",1,"Wegkenntnis"],["⚔️ Beim Heer bleiben","x2"]]},
+x2:{y:"Das Gebirge",w:[22,32,13],p:"Die Griechen marschieren nordwärts durch Gebirge, Schnee und Dörfer feindlicher Stämme. Ein Dorfbewohner bietet dir Brot und Auskunft über den Weg an – in einer Sprache, die du verstehen musst.",c:[["🥖 Mit dem Dorfbewohner sprechen","x3",1,"Brot"],["🗺️ Die Wegkenntnis nutzen (+1)","x3",0,"","Wegkenntnis",1],["🥾 Weitermarschieren","x3"]]},
+x3:{y:"Der Berg Theches",w:[14,25,3],p:"Nach Monaten sehen die Vordersten vom Berg Theches aus plötzlich das Schwarze Meer und rufen laut: „Thálatta! Thálatta!“ – das Meer! Ein Grieche bittet dich, den Jubel in andere Sprachen zu übertragen.",c:[["📣 Den Jubel übersetzen","x4",1,"Zuversicht"],["🍞 Brot an die Erschöpften verteilen (+2)","x4",0,"","Brot",2],["🏃 Zum Strand laufen","x4"]]},
+x4:{y:"Heimkehr",w:[14,12,18],end:1,p:"Nach einem langen Marsch erreichen die Griechen das Meer und kehren in die Heimat zurück. Xenophon schreibt die „Anabasis“, den Bericht dieses Marsches – bis heute ein Lieblingstext für alle, die Altgriechisch lernen."}}},
+punt:{n:"Hatschepsut und das Land Punt",d:"ca. 1470 v. Chr. · Geschichte",s:"p1",m:9,S:{
+p1:{y:"Theben, Ägypten",w:[37,8,23],p:"Hatschepsut regiert Ägypten als Pharaonin. Sie plant ein Handelsunternehmen: Schiffe ins sagenhafte Land Punt, um Weihrauch und Gold zu holen. Du sollst den Hofbeamten ihre Pläne in fremder Sprache erklären.",c:[["📜 Den Plan erklären","p2",1,"Königlicher Befehl"],["🚶 Zum Hafen gehen","p2"]]},
+p2:{y:"Das Rote Meer",w:[6,14,36],p:"Fünf Schiffe segeln das Rote Meer hinab. Seeleute aus fremden Ländern erzählen von den Küsten von Punt. Du lernst von ihnen die Sprache der Händler.",c:[["💬 Von den Seeleuten lernen","p3",1,"Handelswissen"],["📜 Den königlichen Befehl zeigen (+1)","p3",0,"","Königlicher Befehl",1],["🌊 Weitersegeln","p3"]]},
+p3:{y:"Punt",w:[21,36,25],p:"In Punt wachsen Weihrauchbäume, die in Ägypten sehr begehrt sind. Der Herrscher empfängt dich freundlich, doch du musst den Tauschhandel in seiner Sprache aushandeln.",c:[["🤝 Tauschhandel abschließen","p4",1,"Weihrauchbäume"],["🧭 Mit Handelswissen verhandeln (+2)","p4",0,"","Handelswissen",2],["🛶 Zurücksegeln","p4"]]},
+p4:{y:"Deir el-Bahari",w:[23,21,37],end:1,p:"Die Schiffe kehren mit Weihrauchbäumen, Gold und Ebenholz zurück. Hatschepsut lässt die Reise an die Wände ihres Totentempels in Deir el-Bahari malen. Später wurden viele ihrer Bilder abgemeißelt – doch die Geschichte der Handelsreise blieb erhalten."}}},
+erato:{n:"Eratosthenes misst die Erde",d:"ca. 240 v. Chr. · Geschichte",s:"e1",m:9,S:{
+e1:{y:"Bibliothek von Alexandria",w:[46,19,7],p:"Eratosthenes leitet die große Bibliothek von Alexandria. In einer Schriftrolle liest er, dass in Syene (Assuan) zur Sommersonnenwende die Sonne mittags senkrecht in einen Brunnen scheint. Du sollst die Rolle aus einer fremden Sprache für ihn übersetzen.",c:[["📜 Die Rolle übersetzen","e2",1,"Brunnenbericht"],["📚 Andere Bücher ordnen","e2"]]},
+e2:{y:"Der Schatten",w:[44,43,45],p:"In Alexandria wirft zur gleichen Zeit ein Stab einen Schatten. Eratosthenes misst den Winkel: etwa ein Fünfzigstel eines Kreises. Er schickt dich zu einem Schrittzähler, der die Entfernung nach Syene kennt.",c:[["🗣️ Mit dem Schrittzähler sprechen","e3",1,"Entfernung"],["📖 Den Brunnenbericht nutzen (+1)","e3",0,"","Brunnenbericht",1],["🚶 Weitergehen","e3"]]},
+e3:{y:"Die Rechnung",w:[27,44,46],p:"Aus Winkel und Entfernung ergibt sich für den Erdumfang etwa 250.000 Stadien. Eratosthenes bittet dich, seine Rechnung für Gelehrte aus anderen Ländern in ihre Sprachen zu übertragen.",c:[["✍️ Die Rechnung übertragen","e4",1,"Rechnung"],["📏 Mit der Entfernung rechnen (+2)","e4",0,"","Entfernung",2],["🤷 Es dabei belassen","e4"]]},
+e4:{y:"Das Ergebnis",w:[43,44,45],end:1,p:"Sein Ergebnis liegt – je nach Länge des Stadions – nur wenige Prozent neben dem wahren Wert von rund 40.000 Kilometern. Eratosthenes prägte auch den Begriff „Geographie“. Dass die Erde eine Kugel ist, wussten Gelehrte also lange vor Kolumbus."}}},
+boud:{n:"Boudicca und die Icener",d:"60 n. Chr. · Geschichte",s:"b1",m:9,S:{
+b1:{y:"Das Land der Icener",w:[37,40,39],p:"Nach dem Tod ihres Mannes Prasutagus lassen die Römer Boudicca auspeitschen und ihre Töchter misshandeln. Als junger Bote sollst du Nachrichten an die Stämme übermitteln, ohne dass die Besatzer sie verstehen.",c:[["📨 Geheime Nachricht übermitteln","b2",1,"Geheimbotschaft"],["🏃 Dich verstecken","b2"]]},
+b2:{y:"Camulodunum",w:[7,28,16],p:"Boudiccas Heer stürmt die römische Stadt Camulodunum, das heutige Colchester, und brennt sie nieder. Ein römischer Gefangener bietet dir sein Wissen an – in einer fremden Sprache.",c:[["🗣️ Den Gefangenen befragen","b3",1,"Römischer Plan"],["📨 Die Geheimbotschaft nutzen (+1)","b3",0,"","Geheimbotschaft",1],["🔥 Mit dem Heer weiterziehen","b3"]]},
+b3:{y:"Londinium",w:[7,34,2],p:"Auch Londinium und Verulamium gehen in Flammen auf. Der römische Statthalter Suetonius Paulinus sammelt währenddessen seine Legionen.",c:[["⚠️ Das Heer warnen","b4",1,"Warnung"],["🗺️ Mit dem römischen Plan die Gegner überraschen (+2)","b4",0,"","Römischer Plan",2],["🌫️ Zurückbleiben","b4"]]},
+b4:{y:"Die Entscheidung",w:[2,3,37],end:1,p:"In einer entscheidenden Schlacht besiegen die Römer das viel größere Heer der Britannier. Boudicca stirbt kurz darauf, vermutlich durch Gift. Bis heute gilt sie in Großbritannien als Symbol des Widerstands gegen Fremdherrschaft; in London steht ihre Statue."}}},
+qin:{n:"Qin Shi Huangdi und die Tonarmee",d:"221–210 v. Chr. · Geschichte",s:"q1",m:9,S:{
+q1:{y:"Xianyang, China",w:[0,4,29],p:"Nach Jahrhunderten voller Kriege einigt der König von Qin das Land und nennt sich Qin Shi Huangdi, „Erster Erhabener Kaiser“. Er will für alle dasselbe Gesetz, dieselbe Schrift und dieselben Maße. Als Schreiber sollst du einen Erlass in einer fremden Sprache aufsetzen.",c:[["📜 Den Erlass verfassen","q2",1,"Kaiserliches Siegel"],["🚶 In der Stadt bleiben","q2"]]},
+q2:{y:"Die große Mauer",w:[34,32,33],p:"Hunderttausende Arbeiter bauen an Mauern, Straßen und Kanälen. Ein ausländischer Händler an der Grenze bietet dir Pferde und Neuigkeiten an – wenn du seine Sprache verstehst.",c:[["🐎 Mit dem Händler handeln","q3",1,"Pferde"],["📜 Das Siegel vorzeigen (+1)","q3",0,"","Kaiserliches Siegel",1],["🏗️ Weiterarbeiten","q3"]]},
+q3:{y:"Das Grab",w:[17,1,12],p:"Der Kaiser lässt sich ein gewaltiges Grab bauen, bewacht von tausenden lebensgroßen Tonkriegern. Handwerker aus anderen Ländern sollen mitarbeiten und brauchen deine Hilfe als Dolmetscher.",c:[["🗣️ Den Handwerkern übersetzen","q4",1,"Handwerkskunst"],["🐴 Mit Pferden Material liefern (+2)","q4",0,"","Pferde",2],["🙈 Nur zusehen","q4"]]},
+q4:{y:"Das Vermächtnis",w:[17,1,4],end:1,p:"Qin Shi Huangdi stirbt 210 v. Chr. auf einer Reise; sein Reich zerfällt bald nach seinem Tod. Seine Tonarmee blieb über 2.000 Jahre verborgen und wurde erst 1974 von Bauern beim Brunnenbau entdeckt. Das Wort „China“ geht vermutlich auf den Namen Qin zurück."}}},
+asho:{n:"Ashoka und die Edikte",d:"261 v. Chr. · Geschichte",s:"a1",m:9,S:{
+a1:{y:"Kalinga",w:[2,17,10],p:"Der indische Kaiser Ashoka erobert das Land Kalinga. Weit über hunderttausend Menschen sollen dabei umkommen. Beim Anblick des Leids packt ihn Reue. Als Schreiber hörst du, wie ihn ein Mönch in einer fremden Sprache anspricht.",c:[["🗣️ Dem Mönch zuhören","a2",1,"Lehre des Buddha"],["🚶 Am Rand bleiben","a2"]]},
+a2:{y:"Ein neuer Weg",w:[11,24,29],p:"Ashoka gibt den Krieg auf und will mit „Dharma“ herrschen: Wahrheit, Mitgefühl und Toleranz. Er lässt Gebote als Edikte in Fels und Säulen meißeln – in den Sprachen der Menschen vor Ort.",c:[["📜 Ein Edikt übersetzen","a3",1,"Edikt"],["🙏 Die Lehre des Buddha weitergeben (+1)","a3",0,"","Lehre des Buddha",1],["🚶 Weiterziehen","a3"]]},
+a3:{y:"Kandahar",w:[30,29,32],p:"In Kandahar leben Griechen, Nachfahren aus Alexanders Zeit. Dort lässt Ashoka Edikte auf Griechisch und Aramäisch meißeln. Du hilfst dem Steinmetz, die richtigen Wörter zu finden.",c:[["🪨 Dem Steinmetz helfen","a4",1,"Steininschrift"],["📜 Mit dem Edikt arbeiten (+2)","a4",0,"","Edikt",2],["🚶 Weiterziehen","a4"]]},
+a4:{y:"Das Vermächtnis",w:[11,4,19],end:1,p:"Ashokas Säulen und Felsen stehen teilweise bis heute. Sie sind ein seltenes Beispiel dafür, dass ein Herrscher sich in Inschriften und in mehreren Sprachen an seine Untertanen wendet – und für Frieden statt Eroberung wirbt."}}}
+};
+var LEN=[{n:"Kurz",q:1},{n:"Mittel",q:2},{n:"Lang",q:3},{n:"Sehr lang",q:5}];
+var DF={leicht:{g:.15,o:3,f:0},mittel:{g:.35,o:4,f:.5},schwer:{g:.5,o:5,f:1}};
+var DT={leicht:"Leicht: 3 Antworten, du erkennst fremde Wörter und übersetzt ins Deutsche, wenig Grammatik.",mittel:"Mittel: 4 Antworten, Wörter in beide Richtungen, ausgewogene Grammatik.",schwer:"Schwer: 5 Antworten, du musst fremde Wörter selbst finden, viel Grammatik, die Wörterhilfe ist eingeklappt und Fehler kosten 1 Wissenspunkt."};
+function D(){return DF[G.df]}
+var G,$=function(i){return document.getElementById(i)};
+function e(tag,cls,txt,par){var n=document.createElement(tag);if(cls)n.className=cls;if(txt)n.textContent=txt;if(par)par.appendChild(n);return n}
+function sh(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function rnd(n){return Math.floor(Math.random()*n)}
+function init(){G={st:"",sel:[],ln:[],w:0,it:[],sc:"",learned:[],used:{},mode:"start",t:null,len:1,df:"mittel",gw:{},seen:[]};render()}
+function nm(l){return LN[l].split(" ")[0]}
+function finish(c,ok){
+  if(ok){if(c[3]&&G.it.indexOf(c[3])<0)G.it.push(c[3]);if(c[5])G.w+=c[5]}
+  G.sc=c[1];G.mode="scene";render();window.scrollTo(0,0);
+}
+var INT=[10/1440,1,3,7,16,35],SR={},CW=[],CG=[];
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}}
+function sr(k,ok){var n=Date.now(),b=ok?Math.min((SR[k]||{b:0}).b+1,5):0;SR[k]={b:b,d:n+INT[b]*864e5,t:n};sv("ant_sr",SR)}
+function kv(i,l){return "v"+(V[i][7]||i)+l}
+function kg(l,i){return "g"+l+(GR[l][i][4]||i)}
+function isd(k){var s=SR[k];return !!s&&s.d<=Date.now()}
+function mk(l,ty,ix){
+  var k=LI[l],g=GR[l],gp=[],gd=[],cg=[],vd=[],cv=[];
+  g.forEach(function(x,i){if(!G.used[l+i]){gp.push(i);if(x[4])cg.push(i)}if(isd(kg(l,i)))gd.push(i)});
+  V.forEach(function(r,i){if(r[k]){if(isd(kv(i,l)))vd.push(i);if(r[7])cv.push(i)}});
+  if(!ty){var pr=Math.random();
+    if(gd.length&&pr<.2){ty="g";ix=gd[rnd(gd.length)]}
+    else if(vd.length&&pr<.55){ty="v";ix=vd[rnd(vd.length)]}
+    else if(cv.length&&pr<.7){ty="v";ix=cv[rnd(cv.length)]}
+    else if(cg.length&&pr<.8){ty="g";ix=cg[rnd(cg.length)]}
+    else if(gp.length&&Math.random()<D().g){ty="g";ix=gp[rnd(gp.length)]}}
+  if(ty==="g"){var x=g[ix],ca=x[1][x[2]],w=sh(x[1].filter(function(y){return y!==ca})).slice(0,D().o-1);G.used[l+ix]=1;return{key:kg(l,ix),k:"Grammatik",q:x[0],o:sh(w.concat(ca)),a:ca,e:x[3]}}
+  var f=Math.random()<D().f,n=0,i=ix;
+  if(i==null){var gl=(G.gw[G.st+G.sc]||[]).filter(function(j){return V[j][k]});
+    do{i=gl.length&&Math.random()<.65&&n<20?gl[rnd(gl.length)]:rnd(V.length);n++}while((!V[i][k]||G.used["v"+i+l+f])&&n<60);
+    if(!V[i][k])i=0}
+  G.used["v"+i+l+f]=1;var r=V[i];
+  var o=[r].concat(sh(V.filter(function(y){return y!==r&&y[k]})).slice(0,D().o-1)).map(function(y){return f?y[k]:y[0]});
+  return{key:kv(i,l),k:"Vokabel",q:f?"Wie heißt „"+r[0]+"“ auf "+nm(l)+"?":"Was bedeutet „"+r[k]+"“ ("+nm(l)+")?",o:sh(o),a:f?r[k]:r[0],e:r[k]+" = "+r[0]+". Wortherkunft: "+r[6]}
+}
+function mk0(l){
+  var g=GR[l],p=[];g.forEach(function(x,i){if(!G.used[l+i])p.push(i)});
+  if(p.length&&Math.random()<D().g){var i=p[rnd(p.length)];G.used[l+i]=1;var x=g[i],ca=x[1][x[2]],w=sh(x[1].filter(function(y){return y!==ca})).slice(0,D().o-1);return{k:"Grammatik",q:x[0],o:sh(w.concat(ca)),a:ca,e:x[3]}}
+  var f=Math.random()<D().f,k=LI[l],i,n=0;var gl=G.gw[G.st+G.sc]||[];do{i=gl.length&&Math.random()<.65&&n<20?gl[rnd(gl.length)]:rnd(V.length);n++}while(G.used["v"+i+l+f]&&n<40);G.used["v"+i+l+f]=1;var r=V[i];
+  var o=[r].concat(sh(V.filter(function(y){return y!==r})).slice(0,D().o-1)).map(function(y){return f?y[k]:y[0]});
+  return{k:"Vokabel",q:f?"Wie heißt „"+r[0]+"“ auf "+nm(l)+"?":"Was bedeutet „"+r[k]+"“ ("+nm(l)+")?",o:sh(o),a:f?r[k]:r[0],e:r[k]+" = "+r[0]+". Wortherkunft: "+r[6]}
+}
+function gw(s){var k=G.st+G.sc;if(G.gw[k])return G.gw[k];var a=sh(s.w).slice(0,2),n=0;while(a.length<4&&n<99){var i=rnd(V.length);n++;if(a.indexOf(i)<0&&G.seen.indexOf(i)<0&&G.ln.some(function(l){return V[i][LI[l]]}))a.push(i)}G.seen=G.seen.concat(a);G.gw[k]=a;return a}
+function startTest(c,got){var l=G.ln[rnd(G.ln.length)];G.t=mk(l);G.t.c=c;G.t.l=l;G.t.s=-1;G.t.got=got||0;G.mode="test";render();window.scrollTo(0,0)}
+function answer(i){
+  var t=G.t;t.s=i;
+  if(t.key)sr(t.key,t.o[i]===t.a);if(t.o[i]===t.a){G.w+=2;t.got++}else if(G.df==="schwer"&&G.w>0)G.w--;
+  var s=nm(t.l)+": "+t.e;if(G.learned.indexOf(s)<0)G.learned.push(s);
+  render();
+}
+function render(){
+  var a=$("app");a.innerHTML="";var c;
+  if(G.mode==="start"){
+    c=e("div","card","",a);
+    var tl=e("div","row","",c),dn=dueList().length;
+    var b1=e("button",dn?"on":"","🧠 Wiederholen ("+dn+" fällig)",tl);b1.disabled=!dn;b1.onclick=function(){G.rev=10;nextRev()};
+    e("button","","📈 Vergessenskurve",tl).onclick=function(){G.mode="curve";render()};
+    e("button","","✏️ Meine Wörter & Grammatik",tl).onclick=function(){G.mode="my";render()};
+    e("h2","","1. Wähle eine Geschichte",c);
+    var r=e("div","col","",c);
+    e("button","","🎲 Zufällige Geschichte",r).onclick=function(){var ks=Object.keys(ST);G.st=ks[rnd(ks.length)];render()};
+    Object.keys(ST).forEach(function(k){
+      e("button",G.st===k?"on":"",ST[k].n+" · "+ST[k].d,r).onclick=function(){G.st=k;render()};
+    });
+    e("h2","","2. Wähle 1 bis 3 Sprachen zum Lernen",c);
+    e("p","","Du erlebst die Geschichte als einfacher Bote oder Schreiber. Fremdsprachige Menschen stellen dir Sprachproben: Vokabeln mit Wortherkunft und Grammatik mit Erklärung. Wer besteht, schaltet Gegenstände, Wege und Wissen frei.",c);
+    var r2=e("div","row","",c);
+    Object.keys(LN).forEach(function(k){
+      e("button",G.sel.indexOf(k)>=0?"on":"",LN[k],r2).onclick=function(){var i=G.sel.indexOf(k);if(i>=0)G.sel.splice(i,1);else if(G.sel.length<3)G.sel.push(k);render()};
+    });
+    e("h2","","3. Länge: Fragen pro Sprachprobe",c);
+    var r4=e("div","row","",c);
+    LEN.forEach(function(x,i){e("button",G.len===i?"on":"",x.n+" · "+x.q+(x.q>1?" Fragen":" Frage"),r4).onclick=function(){G.len=i;render()}});
+    e("h2","","4. Schwierigkeit",c);
+    var r5=e("div","row","",c);
+    [["leicht","Leicht"],["mittel","Mittel"],["schwer","Schwer"]].forEach(function(x){e("button",G.df===x[0]?"on":"",x[1],r5).onclick=function(){G.df=x[0];render()}});
+    e("p","",DT[G.df],c);
+    var s=e("button","go","▶ Abenteuer beginnen",c);s.style.marginTop="16px";s.disabled=!G.st||!G.sel.length;
+    s.onclick=function(){G.ln=G.sel.slice();G.sc=ST[G.st].s;G.mode="scene";render()};
+    return;
+  }
+  if(G.mode==="my"){myScreen(a);return}if(G.mode==="curve"){curveScreen(a);return}
+  var bar=e("div","bar","",a);
+  e("span","","📚 Wissen: "+G.w,bar);e("span","","🎒 "+(G.it.length?G.it.join(", "):"–"),bar);
+  if(G.mode==="test"){
+    var t=G.t;c=e("div","card","",a);
+    e("div","yr",nm(t.l)+" · "+t.k+(t.c?" · Sprachprobe: "+t.got+" von "+LEN[G.len].q+" richtig":" · 🧠 Wiederholung ("+G.rev+" weitere)"),c);e("p","big",t.q,c);
+    var o=e("div","col","",c);
+    t.o.forEach(function(x,i){
+      var b=e("button","",x,o);
+      if(t.s>=0){b.disabled=true;b.style.opacity=1;if(x===t.a)b.className="ok";else if(i===t.s)b.className="no"}
+      else b.onclick=function(){answer(i)};
+    });
+    if(t.s>=0){
+      var good=t.o[t.s]===t.a,done=t.got>=LEN[G.len].q;
+      e("div","ex",(good?"✓ Richtig! +2 Wissen. ":"✗ Nicht ganz"+(G.df==="schwer"?" (−1 Wissen). ":". "))+t.e,c);
+      var r3=e("div","row","",c);
+      if(!t.c){e("button","go","➜ Weiter",r3).onclick=nextRev;e("button","","🏠 Beenden",r3).onclick=function(){G.rev=0;G.mode="start";render()}}else if(good&&done)e("button","go","Weiter ➜",r3).onclick=function(){finish(t.c,true)};
+      else{e("button","go","➜ Nächste Frage",r3).onclick=function(){startTest(t.c,t.got)};if(!good)e("button","","🚪 Aufgeben",r3).onclick=function(){finish(t.c,false)}}
+    }
+  }else{
+    var S=ST[G.st],s=S.S[G.sc];c=e("div","card","",a);
+    e("div","yr",S.n+" · "+s.y,c);e("p","",s.p,c);
+    var d=e("details","","",c);d.open=G.df!=="schwer";e("summary","","🔤 Wörter dieser Szene – mit Erklärung",d);
+    gw(s).forEach(function(i){e("p","",V[i][0]+" = "+G.ln.map(function(l){return V[i][LI[l]]}).filter(Boolean).join(" · ")+" — "+V[i][6],d)});
+    if(s.end){
+      var tn=Object.keys(S.S).filter(function(k){return(S.S[k].c||[]).some(function(ch){return ch[2]})}).length,M=S.m+2*tn*(LEN[G.len].q-1),q=G.w/M,rk=q>=.7?"Meister der Sprachen 🏛️":q>=.4?"Fleißiger Schüler 📜":"Anfänger 🥾";
+      e("h2","","Dein Rang: "+rk,c);e("p","","Gesammeltes Wissen: "+G.w+" von "+M+" Punkten.",c);
+      e("button","go","↻ Andere Geschichte spielen",c).onclick=init;
+    }else{
+      var o2=e("div","col","",c);
+      s.c.forEach(function(ch){
+        var lock=ch[4]&&G.it.indexOf(ch[4])<0;
+        var b=e("button","",lock?"🔒 "+ch[0]+" – benötigt: "+ch[4]:ch[0],o2);
+        b.disabled=!!lock;b.onclick=function(){ch[2]?startTest(ch):finish(ch,true)};
+      });
+    }
+  }
+  var dd=e("details","","",a);e("summary","","📖 Lernbuch ("+G.learned.length+")",dd);
+  G.learned.forEach(function(x){e("p","",x,dd)});
+}
+function dueList(){var a=[],now=Date.now();Object.keys(SR).forEach(function(k){if(SR[k].d>now)return;var t=k[0],l=t==="v"?k.slice(-2):k.slice(1,3),id=t==="v"?k.slice(1,-2):k.slice(3),ix=-1;if(!LI[l])return;if(t==="v")V.forEach(function(r,i){if(String(r[7]||i)===id&&r[LI[l]])ix=i});else GR[l].forEach(function(x,i){if(String(x[4]||i)===id)ix=i});if(ix>=0)a.push([t,l,ix])});return a}
+function nextRev(){var d=dueList();if(G.rev<=0||!d.length){G.rev=0;G.mode="start";render();return}var x=d[rnd(d.length)];G.rev--;G.t=mk(x[1],x[0],x[2]);G.t.c=null;G.t.l=x[1];G.t.s=-1;G.t.got=0;G.mode="test";render();window.scrollTo(0,0)}
+function label(k){var t=k[0],l=t==="v"?k.slice(-2):k.slice(1,3),id=t==="v"?k.slice(1,-2):k.slice(3),s="";if(t==="v")V.forEach(function(r,i){if(String(r[7]||i)===id)s=r[0]});else if(GR[l])GR[l].forEach(function(x,i){if(String(x[4]||i)===id)s=x[0].slice(0,42)});return(s||"(gelöscht)")+" · "+(LN[l]?nm(l):"")}
+function rel(ms){var m=ms/6e4;return m<60?Math.max(1,Math.round(m))+" Min.":m<1440?Math.round(m/60)+" Std.":Math.round(m/1440)+" Tage"}
+function delc(id){CW=CW.filter(function(w){return w.id!==id});V=V.filter(function(r){return r[7]!==id});sv("ant_cw",CW);Object.keys(SR).forEach(function(k){if(k.indexOf("v"+id)===0)delete SR[k]});sv("ant_sr",SR)}
+function delg(id){CG=CG.filter(function(g){return g.id!==id});Object.keys(GR).forEach(function(l){GR[l]=GR[l].filter(function(x){return x[4]!==id})});sv("ant_cg",CG);Object.keys(SR).forEach(function(k){if(k[0]==="g"&&k.slice(3)===id)delete SR[k]});sv("ant_sr",SR)}
+function myScreen(a){
+  var c=e("div","card","",a),f={},g={};
+  e("button","","← Zurück",c).onclick=function(){G.mode="start";render()};
+  e("h2","","✏️ Eigene Wörter",c);
+  e("p","","Deine Wörter erscheinen in den Sprachproben, aber nur in den Sprachen, die du ausfüllst. Sie landen auch in der Wiederholung.",c);
+  [["de","Deutsch (Pflicht)"],["en","Englisch"],["la","Latein"],["ko","Koreanisch"],["fr","Französisch"],["es","Spanisch"],["n","Merkhilfe / Wortherkunft (optional)"]].forEach(function(x){var i=e("input","","",c);i.placeholder=x[1];i.setAttribute("aria-label",x[1]);f[x[0]]=i});
+  e("button","go","➕ Wort speichern",c).onclick=function(){var w={id:"c"+Date.now()};["de","en","la","ko","fr","es","n"].forEach(function(k){w[k]=f[k].value.trim()});if(!w.de||!(w.en||w.la||w.ko||w.fr||w.es))return;CW.push(w);V.push([w.de,w.en,w.la,w.ko,w.fr,w.es,w.n||"Eigenes Wort",w.id]);sv("ant_cw",CW);render()};
+  CW.forEach(function(w){var p=e("p","",w.de+" = "+[w.en,w.la,w.ko,w.fr,w.es].filter(Boolean).join(" · ")+" ",c);var b=e("button","","✕",p);b.style.padding="2px 8px";b.onclick=function(){delc(w.id);render()}});
+  e("h2","","✏️ Eigene Grammatikfrage",c);
+  var sl=e("select","","",c);sl.setAttribute("aria-label","Sprache");Object.keys(LN).forEach(function(k){var o=e("option","",LN[k],sl);o.value=k});
+  [["q","Frage oder Satz mit ___ (z. B. Los soldados ___ valientes.)"],["a","Richtige Antwort"],["w","Falsche Antworten, mit Komma getrennt (1 bis 3)"],["e","Erklärung der Regel (optional)"]].forEach(function(x){var i=e("input","","",c);i.placeholder=x[1];i.setAttribute("aria-label",x[1]);g[x[0]]=i});
+  e("button","go","➕ Grammatikfrage speichern",c).onclick=function(){var wr=g.w.value.split(",").map(function(s){return s.trim()}).filter(Boolean).slice(0,3),q=g.q.value.trim(),an=g.a.value.trim();if(!q||!an||!wr.length)return;var o={id:"c"+Date.now(),l:sl.value,q:q,a:an,w:wr,e:g.e.value.trim()};CG.push(o);GR[o.l].push([o.q,[o.a].concat(wr),0,o.e||"Eigene Grammatikfrage",o.id]);sv("ant_cg",CG);render()};
+  CG.forEach(function(o){var p=e("p","",nm(o.l)+": "+o.q+" → "+o.a+" ",c);var b=e("button","","✕",p);b.style.padding="2px 8px";b.onclick=function(){delg(o.id);render()}});
+}
+function curveScreen(a){
+  var c=e("div","card","",a),ks=Object.keys(SR),now=Date.now(),W=300,H=140,pts=[],ref=[];
+  e("button","","← Zurück",c).onclick=function(){G.mode="start";render()};
+  e("h2","","📈 Vergessenskurve",c);
+  e("p","","Nach Ebbinghaus vergisst man ohne Wiederholung schnell. Jede Wiederholung kurz vor dem Vergessen macht das Wissen haltbarer. Das Spiel plant sie automatisch: 10 Minuten, 1, 3, 7, 16 und 35 Tage. Richtig = nächste Stufe, falsch = zurück auf Stufe 1.",c);
+  if(!ks.length){e("p","","Noch keine Daten. Beantworte erst ein paar Sprachproben.",c);return}
+  for(var i=0;i<=30;i++){var s=0;ks.forEach(function(k){var x=SR[k];s+=Math.exp(-(now+i*864e5-x.t)/(INT[x.b]*864e5/.105))});pts.push((i*W/30).toFixed(1)+","+(H-H*s/ks.length).toFixed(1));ref.push((i*W/30).toFixed(1)+","+(H-H*Math.exp(-i/1.5)).toFixed(1))}
+  var d=e("div","","",c);
+  d.innerHTML='<svg viewBox="-34 -8 '+(W+44)+' '+(H+30)+'" style="width:100%" role="img" aria-label="Vergessenskurve"><polyline fill="none" stroke="#b3261e" stroke-dasharray="4 3" points="'+ref.join(" ")+'"/><polyline fill="none" stroke="#2e7d32" stroke-width="2.5" points="'+pts.join(" ")+'"/><line x1="0" y1="'+H+'" x2="'+W+'" y2="'+H+'" stroke="currentColor" opacity=".4"/><text x="-4" y="6" font-size="9" text-anchor="end" fill="currentColor">100%</text><text x="-4" y="'+H+'" font-size="9" text-anchor="end" fill="currentColor">0%</text><text x="0" y="'+(H+12)+'" font-size="9" fill="currentColor">heute</text><text x="'+W+'" y="'+(H+12)+'" font-size="9" text-anchor="end" fill="currentColor">+30 Tage</text></svg>';
+  e("p","","🟩 Dein erwarteter Lernstand, wenn du nicht mehr übst · 🟥 gestrichelt: ein Wort ohne jede Wiederholung",c);
+  e("h2","","Schwächste Einträge",c);
+  ks.map(function(k){var x=SR[k];return[k,Math.exp(-(now-x.t)/(INT[x.b]*864e5/.105)),x]}).sort(function(p,q){return p[1]-q[1]}).slice(0,10).forEach(function(r){var x=r[2];e("p","",label(r[0])+" · Stufe "+(x.b+1)+"/6 · Behalten "+Math.round(r[1]*100)+"% · "+(x.d<=now?"jetzt fällig":"fällig in "+rel(x.d-now)),c)});
+}
+try{SR=JSON.parse(localStorage.getItem("ant_sr")||"{}");CW=JSON.parse(localStorage.getItem("ant_cw")||"[]");CG=JSON.parse(localStorage.getItem("ant_cg")||"[]")}catch(x){SR={};CW=[];CG=[]}
+CW.forEach(function(w){V.push([w.de,w.en||"",w.la||"",w.ko||"",w.fr||"",w.es||"",w.n||"Eigenes Wort",w.id])});
+CG.forEach(function(g){if(GR[g.l])GR[g.l].push([g.q,[g.a].concat(g.w),0,g.e||"Eigene Grammatikfrage",g.id])});
+init();
+</script>
+</body>
+</html>
